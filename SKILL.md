@@ -25,6 +25,7 @@ use `python3 -m pip install -r SKILL_DIR/requirements.txt` once, then `python3` 
 | Script | Purpose |
 |---|---|
 | `extract.py` | Sends files to Sarvam AI Document Intelligence; writes page-wise text blocks |
+| `segment.py` | Splits pages into sentence segments for you to fill, then writes the page files |
 | `check.py` | Shows which pages still need translating and validates finished pages |
 | `build.py` | Renders DOCX and PDF from the translated pages |
 
@@ -75,7 +76,38 @@ Get the list of pages to do:
 uv run SKILL_DIR/scripts/check.py --work parallax-work --todo
 ```
 
-For each source page, write `parallax-work/<doc_id>/translated/page_NNN.json` (same file name):
+**Recommended: segment.py.** It splits each block into sentences (lines for verse and lists, cells for
+tables) and gives each a segment id, so you only write transliterations and translations:
+
+```bash
+uv run SKILL_DIR/scripts/segment.py show --work parallax-work --doc <doc_id> --pages 1-2
+```
+
+prints `segid<TAB>original` lines grouped by block (`p1-b2.3` = block p1-b2, segment 3; table cells are
+`p1-b5.r1c1`, rows and columns counted from 1). Write a fill file for those pages and apply it:
+
+```json
+{"pages": [{"page": 1,
+  "skip":  {"p1-b1": "printed page number"},
+  "types": {"p1-b2": "section-title"},
+  "seg": {
+    "p1-b2.1": ["priya mitra", "Dear friend"],
+    "p1-b3.1": ["āśā hai ki āp svastha hoṃge.", "I hope you are well.", "optional note"],
+    "p1-b3.2": {"tl": "...", "en": "...", "original": "corrected OCR text", "note": "OCR fix: ...",
+                "uncertain": true}}}]}
+```
+
+```bash
+uv run SKILL_DIR/scripts/segment.py apply --work parallax-work --doc <doc_id> fills/p001-002.json
+```
+
+Every segment of every non-skipped block needs an entry. `apply` names missing or unknown ids and exits 1
+(missing ones are written blank, so `check.py` flags them); fix the fill and apply it again. Work two or three
+pages per fill file. A sentence that runs across a page break stays split: end the first part and start the
+second with "…" in the translation.
+
+Alternatively, write each page file by hand. Either way the result is
+`parallax-work/<doc_id>/translated/page_NNN.json` (same file name as the source page):
 
 ```json
 {"page": 1, "blocks": [

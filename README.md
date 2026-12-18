@@ -53,7 +53,8 @@ You can also run the steps yourself:
 ```bash
 uv run scripts/extract.py ./scans --lang hi-IN            # Sarvam OCR -> parallax-work/<doc>/source/
 uv run scripts/check.py --todo                            # pages still to translate
-#   ... write parallax-work/<doc>/translated/page_NNN.json (see SKILL.md for the format)
+uv run scripts/segment.py show --doc <doc> --pages 1-2    # sentences to translate, with ids
+uv run scripts/segment.py apply --doc <doc> fill.json     # fill file -> translated/page_NNN.json (see SKILL.md)
 uv run scripts/check.py                                   # validate
 uv run scripts/build.py --layout stacked                  # -> parallax-output/*.docx, *.pdf
 ```
