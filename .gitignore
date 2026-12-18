@@ -1,0 +1,9 @@
+.env
+.env.*
+parallax-work/
+parallax-output/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
